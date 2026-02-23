@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>🔥 BIG CHAOS — REALITY MULTIPLAYER</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap');
+
+:root{
+  --gold:#FFD700;--gold2:#FF8C00;--red:#FF2D55;--red2:#C0000F;
+  --blue:#007AFF;--green:#34C759;--purple:#AF52DE;
+  --bg:#080810;--bg2:#0D0D1A;--bg3:#12121F;
+  --card:#1A1A2E;--card2:#1E1E30;
+  --border:rgba(255,255,255,.07);--border2:rgba(255,255,255,.12);
+  --text:rgba(255,255,255,.9);--muted:rgba(255,255,255,.4);--dim:rgba(255,255,255,.15);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;touch-action:manipulation;overscroll-behavior:none}
+body{font-family:'Inter',sans-serif;color:var(--text);background:var(--bg);user-select:none;-webkit-user-select:none}
+
+/* ════════════ SCREENS ════════════ */
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.screen.active{display:flex}
+
+/* ════════════ LOBBY ════════════ */
+#s-lobby{
+  background:var(--bg);
+}
+.lobby-bg{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb-orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:.25;animation:orbFloat 8s ease-in-out infinite}
+.lb-orb:nth-child(1){width:400px;height:400px;background:#FF6B00;top:-100px;right:-100px;animation-delay:0s}
+.lb-orb:nth-child(2){width:300px;height:300px;background:#7B2FBE;bottom:-50px;left:-80px;animation-delay:-3s}
+.lb-orb:nth-child(3){width:200px;height:200px;background:#FF2D55;top:40%;left:40%;animation-delay:-6s}
+@keyframes orbFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-30px) scale(1.05)}}
+
+.lobby-scroll{position:relative;z-index:5;width:100%;max-width:440px;height:100%;overflow-y:auto;padding:20px;scrollbar-width:none}
+.lobby-scroll::-webkit-scrollbar{display:none}
+
+/* Logo */
+.logo-wrap{text-align:center;padding:24px 0 20px}
+.logo-icon{font-size:48px;display:block;margin-bottom:6px;animation:iconPop 2s ease-in-out infinite}
+@keyframes iconPop{0%,100%{transform:scale(1) rotate(-2deg)}50%{transform:scale(1.1) rotate(2deg)}}
+.logo-main{font-family:'Anton',sans-serif;font-size:clamp(58px,15vw,88px);line-height:.85;letter-spacing:6px;display:block;background:linear-gradient(135deg,#FFE066 0%,#FF8C00 40%,#FF2D55 80%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 40px rgba(255,120,0,.4))}
+.logo-tag{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:4px;color:rgba(255,180,80,.6);text-transform:uppercase;display:block;margin-top:4px}
+
+/* Connection */
+.conn-bar{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;color:var(--muted);margin-bottom:16px;letter-spacing:1px}
+.conn-dot{width:6px;height:6px;border-radius:50%;background:#FF2D55;animation:pulse 1.5s infinite}
+.conn-dot.ok{background:#34C759;animation:none}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.2}}
+
+/* Cards */
+.lcard{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:18px;padding:18px;margin-bottom:12px;backdrop-filter:blur(12px)}
+.lcard-title{font-family:'Anton',sans-serif;font-size:13px;letter-spacing:4px;color:rgba(255,180,0,.6);margin-bottom:14px;text-align:center;text-transform:uppercase}
+
+/* Inputs */
+.inp{width:100%;padding:14px 16px;border-radius:12px;border:1.5px solid var(--border2);background:rgba(255,255,255,.05);color:#fff;font-family:'Inter',sans-serif;font-size:15px;font-weight:700;outline:none;letter-spacing:.5px;transition:border-color .2s,background .2s;margin-bottom:10px}
+.inp:focus{border-color:rgba(255,180,0,.5);background:rgba(255,180,0,.04)}
+.inp::placeholder{color:var(--muted);font-weight:400}
+
+/* Char grid */
+.char-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:4px}
+.char-item{padding:10px 6px 8px;border-radius:12px;border:1.5px solid var(--border);background:rgba(255,255,255,.03);cursor:pointer;text-align:center;transition:all .18s}
+.char-item:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.15)}
+.char-item.sel{border-width:2px}
+.char-em{font-size:clamp(24px,6vw,32px);display:block;margin-bottom:4px}
+.char-nm{font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase;opacity:.75}
+.char-rl{font-size:8px;opacity:.4;letter-spacing:.5px;margin-top:2px}
+
+/* Code display */
+.code-big{font-family:'Anton',sans-serif;font-size:clamp(52px,14vw,76px);letter-spacing:14px;text-align:center;color:var(--gold);text-shadow:0 0 40px rgba(255,180,0,.5);padding:8px 0;animation:codePulse 2s ease-in-out infinite}
+@keyframes codePulse{0%,100%{text-shadow:0 0 30px rgba(255,180,0,.4)}50%{text-shadow:0 0 60px rgba(255,180,0,.8)}}
+
+.code-inp{width:100%;padding:16px;border-radius:12px;text-align:center;border:2px solid var(--border2);background:rgba(255,255,255,.04);color:#fff;font-family:'Anton',sans-serif;font-size:clamp(30px,8vw,46px);letter-spacing:12px;outline:none;transition:border-color .2s}
+.code-inp:focus{border-color:rgba(255,180,0,.5)}
+
+/* Buttons */
+.btn{width:100%;padding:15px;border-radius:12px;border:none;cursor:pointer;font-family:'Anton',sans-serif;font-size:clamp(16px,4vw,20px);letter-spacing:3px;text-transform:uppercase;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-gold{background:linear-gradient(135deg,#FFD700,#FF8C00);color:#000;box-shadow:0 4px 20px rgba(255,140,0,.35)}
+.btn-red{background:linear-gradient(135deg,#FF2D55,#C0000F);color:#fff;box-shadow:0 4px 20px rgba(255,45,85,.35)}
+.btn-ghost{background:rgba(255,255,255,.06);border:1.5px solid var(--border2);color:rgba(255,255,255,.65)}
+.btn-blue{background:linear-gradient(135deg,#007AFF,#0040CC);color:#fff;box-shadow:0 4px 20px rgba(0,122,255,.3)}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn:disabled{opacity:.3;pointer-events:none}
+
+/* Player slots */
+.pslots{display:flex;flex-direction:column;gap:8px}
+.pslot{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--border);background:rgba(255,255,255,.03);transition:all .3s}
+.pslot.filled{border-color:rgba(52,199,89,.3);background:rgba(52,199,89,.05)}
+.pslot.empty{opacity:.35;border-style:dashed}
+.pslot-av{font-size:26px;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06)}
+.pslot-info{flex:1}
+.pslot-name{font-family:'Anton',sans-serif;font-size:15px;letter-spacing:2px}
+.pslot-sub{font-size:10px;color:var(--muted);letter-spacing:.5px;margin-top:2px}
+.badge{font-size:9px;padding:3px 9px;border-radius:20px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+.badge-gold{background:rgba(255,180,0,.15);color:var(--gold);border:1px solid rgba(255,180,0,.3)}
+.badge-green{background:rgba(52,199,89,.15);color:var(--green);border:1px solid rgba(52,199,89,.3)}
+.badge-blue{background:rgba(0,122,255,.15);color:var(--blue);border:1px solid rgba(0,122,255,.3)}
+
+/* Dots */
+.dots{display:flex;gap:7px;justify-content:center;margin:10px 0}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--gold);animation:dotBounce 1.1s ease-in-out infinite}
+.dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
+@keyframes dotBounce{0%,100%{transform:translateY(0);opacity:.3}50%{transform:translateY(-10px);opacity:1}}
+
+/* Row buttons */
+.btn-row{display:flex;gap:8px;margin-bottom:10px}
+.btn-row .btn{margin:0}
+
+/* ════════════ GAME ════════════ */
+#s-game{background:var(--bg);flex-direction:column;align-items:stretch}
+
+/* HUD */
+.hud{background:rgba(8,8,16,.95);backdrop-filter:blur(24px);border-bottom:1px solid var(--border);padding:10px 14px;display:flex;align-items:center;gap:8px;flex-shrink:0;position:relative;z-index:10}
+.hud-logo{font-family:'Anton',sans-serif;font-size:clamp(18px,4.5vw,24px);letter-spacing:4px;background:linear-gradient(135deg,#FFD700,#FF8C00);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hud-info{display:flex;flex-direction:column;gap:2px}
+.hud-week{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--muted);text-transform:uppercase}
+.hud-phase-tag{display:inline-flex;padding:2px 8px;border-radius:20px;font-size:9px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+.hud-spacer{flex:1}
+.hud-avs{display:flex;gap:5px;align-items:center}
+.hud-av{width:30px;height:30px;border-radius:50%;border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:15px;background:rgba(255,255,255,.04);transition:all .3s}
+.hud-av.me{border-color:var(--gold);box-shadow:0 0 10px rgba(255,180,0,.4)}
+
+/* VS bar */
+.vsbar{background:rgba(255,255,255,.025);border-bottom:1px solid var(--border);padding:8px 14px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.vs-label{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--muted)}
+.vs-info{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.vs-em{font-size:20px;flex-shrink:0}
+.vs-details{min-width:0;flex:1}
+.vs-name{font-family:'Anton',sans-serif;font-size:14px;letter-spacing:1.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vs-sub{font-size:10px;color:var(--muted)}
+.vs-action{font-size:10px;color:var(--muted);font-style:italic;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:0}
+.status-pill{font-size:9px;padding:3px 8px;border-radius:20px;font-weight:700;letter-spacing:1px;flex-shrink:0}
+
+/* Phase banner */
+.phase-banner{width:100%;padding:9px 14px;text-align:center;font-family:'Anton',sans-serif;font-size:clamp(12px,3.5vw,15px);letter-spacing:3px;flex-shrink:0;transition:all .3s;text-transform:uppercase;position:relative;overflow:hidden}
+.phase-banner::before{content:'';position:absolute;inset:0;background:inherit;filter:blur(10px);opacity:.3;z-index:0}
+.phase-banner .txt{position:relative;z-index:1}
+.pb-action{background:linear-gradient(90deg,rgba(255,215,0,.12),rgba(255,140,0,.08));border-bottom:1px solid rgba(255,215,0,.2);color:#FFD700}
+.pb-wait{background:linear-gradient(90deg,rgba(0,122,255,.08),rgba(0,80,200,.05));border-bottom:1px solid rgba(0,122,255,.15);color:rgba(100,180,255,.9)}
+.pb-info{background:linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border-bottom:1px solid var(--border);color:rgba(255,255,255,.5)}
+
+/* Content */
+.content{flex:1;overflow-y:auto;padding:14px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.08) transparent}
+.content::-webkit-scrollbar{width:3px}
+.content::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:2px}
+
+/* Game cards */
+.gcard{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:12px;animation:slideUp .3s ease}
+@keyframes slideUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.gc-title{font-family:'Anton',sans-serif;font-size:clamp(20px,5.5vw,28px);letter-spacing:2px;margin-bottom:3px;line-height:1}
+.gc-sub{font-size:10px;color:var(--muted);letter-spacing:2px;margin-bottom:14px;text-transform:uppercase}
+
+/* Info box */
+.ibox{border-radius:12px;padding:13px 14px;margin-bottom:10px;border:1px solid}
+.ibox-gold{background:rgba(255,180,0,.06);border-color:rgba(255,180,0,.2)}
+.ibox-red{background:rgba(255,45,85,.06);border-color:rgba(255,45,85,.2)}
+.ibox-blue{background:rgba(0,122,255,.06);border-color:rgba(0,122,255,.2)}
+.ibox-green{background:rgba(52,199,89,.06);border-color:rgba(52,199,89,.2)}
+.ibox-speaker{font-family:'Anton',sans-serif;font-size:12px;letter-spacing:2px;margin-bottom:6px;text-transform:uppercase}
+.ibox-text{font-size:13px;line-height:1.6;color:rgba(255,255,255,.8);font-style:italic}
+
+/* Action buttons */
+.act{padding:14px 16px;border-radius:11px;border:none;cursor:pointer;font-family:'Anton',sans-serif;font-size:clamp(13px,3.5vw,16px);letter-spacing:2px;transition:all .15s;text-align:center;width:100%;text-transform:uppercase;display:block}
+.act-gold{background:linear-gradient(135deg,#FFD700,#FF8C00);color:#000;box-shadow:0 3px 12px rgba(255,140,0,.35)}
+.act-red{background:linear-gradient(135deg,#FF2D55,#C0000F);color:#fff;box-shadow:0 3px 12px rgba(255,45,85,.3)}
+.act-blue{background:linear-gradient(135deg,#007AFF,#0040CC);color:#fff;box-shadow:0 3px 12px rgba(0,122,255,.3)}
+.act-green{background:linear-gradient(135deg,#34C759,#1A7A30);color:#fff;box-shadow:0 3px 12px rgba(52,199,89,.3)}
+.act-ghost{background:rgba(255,255,255,.06);border:1.5px solid var(--border2);color:rgba(255,255,255,.7)}
+.act:active{transform:translateY(2px);box-shadow:none!important}
+.act:disabled{opacity:.3;pointer-events:none}
+.acts{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.acts.row{flex-direction:row}
+.acts.row .act{flex:1}
+
+/* Scores row */
+.scores-row{display:flex;gap:8px;margin-bottom:14px}
+.score-box{flex:1;padding:12px 10px;border-radius:12px;text-align:center;border:1px solid}
+.score-box.me{background:rgba(255,180,0,.06);border-color:rgba(255,180,0,.2)}
+.score-box.opp{background:rgba(0,122,255,.05);border-color:rgba(0,122,255,.15)}
+.sb-label{font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:6px}
+.sb-em{font-size:28px;display:block;margin-bottom:4px}
+.sb-score{font-family:'Anton',sans-serif;font-size:20px}
+.sb-status{font-size:9px;letter-spacing:1px;margin-top:3px}
+
+/* Vote/Nom grid */
+.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.vcard{border-radius:12px;padding:14px 10px;text-align:center;cursor:pointer;background:rgba(255,255,255,.03);border:2px solid var(--border);transition:all .2s}
+.vcard:hover{border-color:rgba(255,45,85,.5);background:rgba(255,45,85,.07);transform:translateY(-2px)}
+.vcard.picked{border-color:#FF2D55;background:rgba(255,45,85,.12)}
+.vcard.disabled{opacity:.25;cursor:not-allowed;pointer-events:none}
+.vc-em{font-size:clamp(28px,7vw,38px);display:block;margin-bottom:6px}
+.vc-name{font-family:'Anton',sans-serif;font-size:14px;letter-spacing:2px;line-height:1.2}
+.vc-sub{font-size:10px;color:var(--muted);margin-top:4px}
+
+/* Challenge box */
+.chal-box{background:rgba(255,180,0,.04);border:1px solid rgba(255,180,0,.2);border-radius:14px;padding:16px;margin-bottom:12px;position:relative;overflow:hidden}
+.chal-box::before{content:'';position:absolute;top:-30px;left:50%;transform:translateX(-50%);width:120px;height:120px;background:rgba(255,180,0,.08);border-radius:50%;filter:blur(30px)}
+.chal-title{font-family:'Anton',sans-serif;font-size:clamp(18px,5vw,26px);letter-spacing:3px;text-align:center;color:var(--gold);margin-bottom:4px;position:relative}
+.chal-desc{font-size:10px;color:var(--muted);text-align:center;margin-bottom:14px;letter-spacing:1.5px;text-transform:uppercase;position:relative}
+
+/* Timing game */
+.t-wrap{width:100%;height:46px;position:relative;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.05);cursor:pointer;margin-bottom:12px;border:1px solid var(--border2)}
+.t-zone{position:absolute;top:0;bottom:0;background:rgba(52,199,89,.2);border-left:1px solid rgba(52,199,89,.5);border-right:1px solid rgba(52,199,89,.5)}
+.t-zone.perfect{background:rgba(255,215,0,.3);border-color:#FFD700}
+.t-cursor{position:absolute;top:2px;bottom:2px;width:4px;background:#fff;border-radius:2px;box-shadow:0 0 14px rgba(255,255,255,.9);transition:none}
+.t-msg{font-family:'Anton',sans-serif;font-size:clamp(15px,4vw,22px);letter-spacing:3px;text-align:center;min-height:30px;margin-bottom:6px;transition:color .2s}
+.t-tries{text-align:center;font-size:11px;color:var(--muted);margin-bottom:10px;letter-spacing:1px}
+
+/* Wheel */
+.wheel-wrap{display:flex;flex-direction:column;align-items:center;gap:10px}
+.wheel-svg-cont{position:relative;display:inline-block}
+.wheel-arrow{font-size:22px;position:absolute;top:-15px;left:50%;transform:translateX(-50%);filter:drop-shadow(0 2px 6px rgba(0,0,0,.6));z-index:2}
+.wheel-result{font-family:'Anton',sans-serif;font-size:clamp(16px,4.5vw,24px);text-align:center;letter-spacing:2px;min-height:30px}
+.wheel-btn{padding:12px 40px;border:none;border-radius:30px;cursor:pointer;font-family:'Anton',sans-serif;font-size:17px;letter-spacing:4px;background:linear-gradient(135deg,#FFD700,#FF8C00);color:#000;box-shadow:0 4px 16px rgba(255,140,0,.4);transition:all .15s;text-transform:uppercase}
+.wheel-btn:active{transform:translateY(2px);box-shadow:none}
+.wheel-btn:disabled{opacity:.35;pointer-events:none}
+
+/* Rank */
+.rank-list{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.rrow{display:flex;align-items:center;gap:10px;padding:10px 13px;border-radius:11px;background:rgba(255,255,255,.03);border:1px solid var(--border);transition:all .2s}
+.rrow.rme{background:rgba(255,180,0,.06);border-color:rgba(255,180,0,.2)}
+.rrow.ropp{background:rgba(0,122,255,.05);border-color:rgba(0,122,255,.15)}
+.rr-pos{font-family:'Anton',sans-serif;font-size:20px;color:rgba(255,255,255,.15);width:24px;text-align:center}
+.rr-em{font-size:22px}
+.rr-info{flex:1;min-width:0}
+.rr-name{font-family:'Anton',sans-serif;font-size:14px;letter-spacing:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rr-sub{font-size:9px;color:var(--muted);letter-spacing:.5px;margin-top:2px}
+.rr-bar{width:100%;height:3px;background:rgba(255,255,255,.06);border-radius:2px;margin-top:4px;overflow:hidden}
+.rr-bar-fill{height:100%;border-radius:2px;transition:width 1s ease}
+.rr-pop{font-family:'Anton',sans-serif;font-size:18px;min-width:36px;text-align:right}
+
+/* Bottom nav */
+.bottomnav{background:rgba(8,8,16,.95);backdrop-filter:blur(24px);border-top:1px solid var(--border);padding:8px 12px;display:flex;gap:6px;flex-shrink:0}
+.bnav{flex:1;padding:8px 4px 6px;border-radius:10px;border:1px solid transparent;background:transparent;font-size:clamp(7px,2vw,9px);letter-spacing:1px;font-weight:700;cursor:pointer;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--muted);text-transform:uppercase}
+.bnav .bi{font-size:clamp(16px,4vw,21px);line-height:1}
+.bnav:hover{background:rgba(255,255,255,.07);color:var(--text)}
+.bnav.active{background:rgba(255,180,0,.09);border-color:rgba(255,180,0,.2);color:var(--gold)}
+
+/* Final */
+#s-final{background:radial-gradient(ellipse at 50% 20%,#1a0f00,var(--bg))}
+.final-wrap{max-width:420px;width:100%;padding:28px 20px;text-align:center;overflow-y:auto;scrollbar-width:none}
+.final-wrap::-webkit-scrollbar{display:none}
+.trophy-anim{font-size:clamp(72px,18vw,110px);display:block;animation:trophyBounce 1s ease-in-out infinite}
+@keyframes trophyBounce{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-16px) rotate(3deg)}}
+.final-title{font-family:'Anton',sans-serif;font-size:clamp(36px,10vw,68px);letter-spacing:4px;background:linear-gradient(135deg,#fff 0%,#FFD700 50%,#FF8C00 100%);-webkit-background-clip:text;background-clip:text;color:transparent;margin:12px 0 6px;line-height:1}
+.final-quote{font-size:clamp(13px,3vw,16px);color:rgba(255,255,255,.65);line-height:1.6;margin-bottom:20px;font-style:italic}
+.final-stats{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:14px 0}
+.fstat{padding:12px 18px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--border);text-align:center}
+.fstat-v{font-family:'Anton',sans-serif;font-size:clamp(26px,7vw,36px)}
+.fstat-l{font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-top:3px}
+
+/* Confetti */
+.confetti-wrap{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.cnf{position:absolute;border-radius:2px;animation:confettiFall linear infinite}
+@keyframes confettiFall{0%{transform:translateY(-10px) rotate(0deg);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+
+/* Toast */
+#toast-zone{position:fixed;top:76px;right:12px;z-index:999;display:flex;flex-direction:column;gap:5px;pointer-events:none;max-width:260px}
+.toast{background:rgba(12,12,20,.97);border:1px solid rgba(255,255,255,.1);border-left:3px solid var(--gold);border-radius:10px;padding:10px 14px;font-size:13px;font-weight:600;animation:toastIn .3s ease;backdrop-filter:blur(16px);line-height:1.4}
+@keyframes toastIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:translateX(0)}}
+.toast.out{animation:toastOut .3s ease forwards}
+@keyframes toastOut{to{opacity:0;transform:translateX(16px)}}
+
+/* Steps indicator */
+.steps{display:flex;gap:4px;justify-content:center;margin-bottom:14px}
+.step{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.1);transition:background .3s}
+.step.done{background:var(--green)}
+.step.active{background:var(--gold)}
+
+/* Result chart */
+.vote-bar{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.vb-name{font-family:'Anton',sans-serif;font-size:13px;letter-spacing:1px;min-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vb-track{flex:1;height:22px;background:rgba(255,255,255,.05);border-radius:6px;overflow:hidden;position:relative}
+.vb-fill{height:100%;border-radius:6px;position:absolute;left:0;top:0;transition:width 1s ease;display:flex;align-items:center;justify-content:flex-end;padding-right:6px}
+.vb-val{font-family:'Anton',sans-serif;font-size:12px;letter-spacing:1px;position:relative;z-index:1}
+.vb-count{font-family:'Space Mono',monospace;font-size:11px;color:var(--muted);min-width:30px;text-align:right}
+
+/* Info pill */
+.info-pill{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase}
+.ip-gold{background:rgba(255,180,0,.12);color:var(--gold);border:1px solid rgba(255,180,0,.25)}
+.ip-red{background:rgba(255,45,85,.12);color:#FF6B88;border:1px solid rgba(255,45,85,.2)}
+.ip-green{background:rgba(52,199,89,.12);color:var(--green);border:1px solid rgba(52,199,89,.2)}
+.ip-blue{background:rgba(0,122,255,.12);color:#5AA5FF;border:1px solid rgba(0,122,255,.2)}
+
+/* Divider */
+.div{height:1px;background:var(--border);margin:12px 0}
+
+/* Overlay for big events */
+.big-overlay{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.95);backdrop-filter:blur(20px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;animation:fadeIn .4s ease;text-align:center}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.big-overlay .bov-icon{font-size:clamp(60px,15vw,90px);margin-bottom:12px;animation:trophyBounce 1s ease infinite}
+.big-overlay .bov-title{font-family:'Anton',sans-serif;font-size:clamp(30px,8vw,56px);letter-spacing:3px;margin-bottom:10px;line-height:1}
+.big-overlay .bov-body{font-size:clamp(14px,3.5vw,17px);color:rgba(255,255,255,.7);max-width:340px;line-height:1.6;margin-bottom:24px}
+
+/* Nom count */
+.nom-count-bar{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:rgba(255,45,85,.08);border:1px solid rgba(255,45,85,.2);border-radius:10px;margin-bottom:10px}
+.ncb-text{font-family:'Anton',sans-serif;font-size:13px;letter-spacing:2px;color:#FF6B88}
+.ncb-dots{display:flex;gap:6px}
+.ncb-dot{width:12px;height:12px;border-radius:50%;border:2px solid rgba(255,45,85,.4);transition:all .2s}
+.ncb-dot.filled{background:#FF2D55;border-color:#FF2D55;box-shadow:0 0 8px rgba(255,45,85,.5)}
+
+/* Instruction box */
+.hint{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:10px;padding:10px 13px;margin-bottom:10px;font-size:11px;color:var(--muted);line-height:1.5;letter-spacing:.3px}
+.hint strong{color:var(--gold);font-weight:700}
+</style>
+</head>
+<body>
+
+<!-- ══ LOBBY ══ -->
+<div class="screen active" id="s-lobby">
+  <div class="lobby-bg">
+    <div class="lb-orb"></div>
+    <div class="lb-orb"></div>
+    <div class="lb-orb"></div>
+  </div>
+  <div class="lobby-scroll" id="lobby-scroll">
+    <div class="logo-wrap">
+      <span class="logo-icon">🔥</span>
+      <span class="logo-main">BIG<br>CHAOS</span>
+      <span class="logo-tag">Reality Multiplayer • 2 Jogadores</span>
+    </div>
+    <div class="conn-bar">
+      <span class="conn-dot" id="conn-dot"></span>
+      <span id="conn-label">Conectando...</span>
+    </div>
+    <div id="lobby-content"></div>
+  </div>
+</div>
+
+<!-- ══ GAME ══ -->
+<div class="screen" id="s-game">
+  <div class="hud">
+    <div>
+      <div class="hud-logo">BIG CHAOS</div>
+    </div>
+    <div class="hud-info" style="margin-left:6px">
+      <div class="hud-week" id="hud-week">SEMANA 1</div>
+      <div class="hud-phase-tag" id="hud-phase">—</div>
+    </div>
+    <div class="hud-spacer"></div>
+    <div class="hud-avs" id="hud-avs"></div>
+  </div>
+  <div class="vsbar" id="vsbar"></div>
+  <div class="phase-banner pb-info" id="phase-banner"><span class="txt">—</span></div>
+  <div class="content" id="content"></div>
+  <div class="bottomnav">
+    <button class="bnav active" id="tab-game" onclick="switchTab('game')"><div class="bi">📺</div>AO VIVO</button>
+    <button class="bnav" id="tab-rank" onclick="switchTab('rank')"><div class="bi">📊</div>RANK</button>
+    <button class="bnav" id="tab-chat" onclick="switchTab('chat')"><div class="bi">💬</div>CHAT</button>
+    <button class="bnav" id="tab-conf" onclick="switchTab('conf')"><div class="bi">🎥</div>CONF.</button>
+  </div>
+</div>
+
+<!-- ══ FINAL ══ -->
+<div class="screen" id="s-final">
+  <div class="confetti-wrap" id="confetti"></div>
+  <div class="final-wrap" id="final-wrap"></div>
+</div>
+
+<!-- ══ TOASTS ══ -->
+<div id="toast-zone"></div>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<script>
+'use strict';
+
+// ══════════════════════════════
+//  FIREBASE
+// ══════════════════════════════
+firebase.initializeApp({
+  apiKey:"AIzaSyB4xdTQ6MnLPIr3Iif3HLBjCanNbLOn1x8",
+  authDomain:"bbb26-3c559.firebaseapp.com",
+  projectId:"bbb26-3c559",
+  storageBucket:"bbb26-3c559.firebasestorage.app",
+  messagingSenderId:"354153727080",
+  appId:"1:354153727080:web:b1706d117df418ed7aa7dd",
+  databaseURL:"https://bbb26-3c559-default-rtdb.firebaseio.com"
+});
+const db = firebase.database();
+
+db.ref('.info/connected').on('value', s => {
+  const on = s.val();
+  const dot = document.getElementById('conn-dot');
+  const lbl = document.getElementById('conn-label');
+  if(dot) dot.className = 'conn-dot' + (on?' ok':'');
+  if(lbl) lbl.textContent = on ? '✓ Firebase conectado' : 'Reconectando...';
+});
+
+// ══════════════════════════════
+//  PERSONAGENS
+// ══════════════════════════════
+const CHARS = {
+  Pollyana:{emoji:'🌻',color:'#FFD700',role:'A Organizadora',pop:80,
+    lines:{win:'EU SABIA que ia ganhar! Sempre soube! 🌻',lose:'Aprendi muito nessa experiência...',vote:'Game is game, querida!',conf:['Tô fingindo que tô bem mas tô ÓTIMA.','Meu plano tá funcionando, eu acho...']}},
+  Carluz:{emoji:'⚡',color:'#FF5533',role:'O Competitivo',pop:65,
+    lines:{win:'GANHEEEI!! Era meu desde o começo!',lose:'Impossível. Só pode ser trapaça.',vote:'Sem sentimento. Pura estratégia.',conf:['Esse povo não sabe com quem tá lidando.','Eu VOU ganhar. É simples assim.']}},
+  Eros:{emoji:'🔮',color:'#AF52DE',role:'O Místico',pop:75,
+    lines:{win:'O universo sempre soube da minha vitória.',lose:'Havia perturbações na minha aura...',vote:'Os astros me guiaram nessa escolha.',conf:['Já li o futuro de todos aqui.','Minha sorte é simplesmente imbatível.']}},
+  Stephany:{emoji:'📐',color:'#007AFF',role:'A Estrategista',pop:70,
+    lines:{win:'Resultado exatamente como calculado.',lose:'Houve uma variável imprevista.',vote:'Decisão 100% baseada em dados.',conf:['Planilha atualizada e salva.','Eles acham que sou aliada. Correto.']}},
+  Mary:{emoji:'🌿',color:'#34C759',role:'A Herbalista',pop:85,
+    lines:{win:'Que bênção! Gratidão, universo! 🌿',lose:'Que a melhor pessoa tenha ganhado.',vote:'Voto com coração pesado...',conf:['Meu chazinho de camomila me salvou hoje.','Não sou de confusão, mas...']}},
+  Mel:{emoji:'🌸',color:'#FF44AA',role:'A Explosiva',pop:72,
+    lines:{win:'GANHEI GANHEI GANHEI!! Não acredito!! 🌸',lose:'NÃO. Não, não, NÃO.',vote:'Voto e talvez me arrependa amanhã.',conf:['Tô AQUI, tô PRESENTE, tô ARRASANDO!','Essa semana foi uma LOUCURA total!']}},
+  Joy:{emoji:'🍷',color:'#FF8800',role:'A Rainha',pop:68,
+    lines:{win:'Como eu sempre esperava. Champagne?',lose:'Isso é uma conspiração. Óbvio.',vote:'Voto com elegância e zero remorso.',conf:['Ninguém aqui tem meu nível, desculpa.','Já tomei 3 taças. Estratégia social.']}},
+  Ellie:{emoji:'🌊',color:'#00CCCC',role:'A Silenciosa',pop:78,
+    lines:{win:'...(acena levemente com a cabeça)...',lose:'...(respira fundo e fecha os olhos)...',vote:'...',conf:['...','Estou observando. Absolutamente tudo.']}},
+  Elisa:{emoji:'💜',color:'#CC4488',role:'A Selvagem',pop:74,
+    lines:{win:'EU VENCI?? COMO ASSIM??',lose:'Que pena... mas fiz amigos incríveis!',vote:'Vou votar em quem minha intuição mandar.',conf:['Tô completamente sem plano nenhum.','Minha estratégia é não ter estratégia.']}},
+};
+
+const CHAR_KEYS = Object.keys(CHARS);
+
+// ══════════════════════════════
+//  ESTADO LOCAL
+// ══════════════════════════════
+const LOCAL = {
+  pid: 'p_' + Math.random().toString(36).slice(2,9),
+  roomCode: null,
+  isHost: false,
+  myChar: null,
+  myName: '',
+  tab: 'game',
+};
+
+// Guards para evitar duplo envio
+let challengeDone = false;
+let resolvingChallenge = false;
+let resolvingVote = false;
+let nominationDone = false;
+let autoNomDone = false;
+
+// ══════════════════════════════
+//  LOBBY
+// ══════════════════════════════
+function renderLobby() {
+  document.getElementById('lobby-content').innerHTML = `
+    <div class="lcard">
+      <div class="lcard-title">Seu Personagem</div>
+      <input class="inp" id="inp-name" maxlength="16" placeholder="Digite seu nome..." autocomplete="off">
+      <div class="char-grid" id="char-grid">
+        ${CHAR_KEYS.map(k => {
+          const c = CHARS[k];
+          const sel = LOCAL.myChar === k;
+          return `<div class="char-item ${sel?'sel':''}" id="ci-${k}"
+            style="${sel ? `border-color:${c.color};background:${c.color}1A` : ''}"
+            onclick="pickChar('${k}')">
+            <span class="char-em">${c.emoji}</span>
+            <div class="char-nm" style="color:${sel?c.color:'rgba(255,255,255,.65)'}">${k}</div>
+            <div class="char-rl">${c.role}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+    <div class="btn-row" style="margin-bottom:8px">
+      <button class="btn btn-gold" onclick="createRoom()">✨ Criar Sala</button>
+      <button class="btn btn-ghost" onclick="showJoin()">🔗 Entrar</button>
+    </div>
+    <div id="room-ui"></div>`;
+  const inp = document.getElementById('inp-name');
+  if(inp && LOCAL.myName) inp.value = LOCAL.myName;
+}
+
+function pickChar(k) {
+  const inp = document.getElementById('inp-name');
+  if(inp) LOCAL.myName = inp.value.trim();
+  LOCAL.myChar = k;
+  renderLobby();
+}
+
+function getSetup() {
+  const name = document.getElementById('inp-name')?.value?.trim();
+  if(!name){ toast('⚠️ Digite seu nome!','#FF2D55'); return null; }
+  if(!LOCAL.myChar){ toast('⚠️ Escolha seu personagem!','#FF8800'); return null; }
+  LOCAL.myName = name;
+  return {name, char: LOCAL.myChar};
+}
+
+// ══════════════════════════════
+//  CRIAR SALA
+// ══════════════════════════════
+function createRoom() {
+  const setup = getSetup(); if(!setup) return;
+  const code = Math.random().toString(36).slice(2,6).toUpperCase();
+  LOCAL.roomCode = code;
+  LOCAL.isHost = true;
+  const ch = CHARS[setup.char];
+
+  db.ref(`rooms/${code}`).set({
+    code, hostId: LOCAL.pid,
+    status: 'waiting',
+    created: Date.now(),
+    players: {
+      [LOCAL.pid]: {
+        id: LOCAL.pid, name: setup.name, char: setup.char,
+        isHost: true, pop: ch.pop, wins: 0, online: true, action: '',
+      }
+    },
+    npcs: buildNPCs(setup.char),
+    chatMessages: {},
+    gameData: {
+      phase: 'waiting', week: 1,
+      leader:'', leaderName:'', leaderIsPlayer:false,
+      nominated:[], voteResults:{}, challengeScores:{},
+      eliminated:'', elimChar:'',
+    }
+  }).then(() => {
+    db.ref(`rooms/${code}/players/${LOCAL.pid}/online`).onDisconnect().set(false);
+    listenRoom(code);
+    showWaiting(code);
+  }).catch(e => toast('Erro: '+e.message,'#FF2D55'));
+}
+
+function buildNPCs(exclude) {
+  const npcs = {};
+  CHAR_KEYS.filter(n => n !== exclude).slice(0,6).forEach((name,i) => {
+    const c = CHARS[name];
+    npcs['npc_'+i] = {
+      id:'npc_'+i, name, char:name, isNPC:true,
+      pop: c.pop + Math.floor(Math.random()*14-7),
+      wins:0,
+    };
+  });
+  return npcs;
+}
+
+function showWaiting(code) {
+  document.getElementById('room-ui').innerHTML = `
+    <div class="lcard">
+      <div class="lcard-title">Sala Criada</div>
+      <div style="text-align:center;margin-bottom:8px;font-size:11px;color:rgba(255,255,255,.35);letter-spacing:2px">CÓDIGO DE ACESSO</div>
+      <div class="code-big">${code}</div>
+      <button class="btn btn-ghost" style="margin-bottom:14px" onclick="copyCode('${code}')">📋 Copiar Código</button>
+      <div style="font-size:10px;letter-spacing:2px;color:rgba(255,255,255,.3);text-align:center;margin-bottom:10px;text-transform:uppercase">Jogadores na Sala</div>
+      <div class="pslots" id="pslots">
+        <div class="pslot filled">
+          <div class="pslot-av">${CHARS[LOCAL.myChar].emoji}</div>
+          <div class="pslot-info">
+            <div class="pslot-name">${LOCAL.myName}</div>
+            <div class="pslot-sub">${CHARS[LOCAL.myChar].role}</div>
+          </div>
+          <span class="badge badge-gold">HOST</span>
+        </div>
+        <div class="pslot empty">
+          <div class="pslot-av" style="opacity:.4">👤</div>
+          <div class="pslot-info"><div class="pslot-name" style="opacity:.4">Aguardando...</div></div>
+        </div>
+      </div>
+      <div class="dots" style="margin-top:14px"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <div style="text-align:center;font-size:11px;color:rgba(255,255,255,.25);letter-spacing:1px">Aguardando 2º jogador...</div>
+    </div>`;
+}
+
+function copyCode(code) {
+  if(navigator.clipboard) navigator.clipboard.writeText(code).then(()=>toast('📋 Código copiado!','#34C759'));
+  else { toast('Código: '+code,'#34C759'); }
+}
+
+// ══════════════════════════════
+//  ENTRAR EM SALA
+// ══════════════════════════════
+function showJoin() {
+  document.getElementById('room-ui').innerHTML = `
+    <div class="lcard">
+      <div class="lcard-title">Entrar em Sala</div>
+      <input class="code-inp" id="inp-code" maxlength="4" placeholder="XXXX" oninput="this.value=this.value.toUpperCase()" autocomplete="off">
+      <div style="text-align:center;font-size:11px;color:rgba(255,255,255,.3);letter-spacing:1px;margin:6px 0 12px">Digite o código de 4 letras</div>
+      <button class="btn btn-gold" onclick="joinRoom()">🚪 Entrar na Sala</button>
+    </div>`;
+}
+
+function joinRoom() {
+  const setup = getSetup(); if(!setup) return;
+  const code = document.getElementById('inp-code')?.value?.trim().toUpperCase();
+  if(!code || code.length !== 4){ toast('⚠️ Código inválido!','#FF2D55'); return; }
+
+  db.ref(`rooms/${code}`).once('value').then(snap => {
+    const room = snap.val();
+    if(!room){ toast('❌ Sala não encontrada!','#FF2D55'); return; }
+    if(room.status === 'playing'){ toast('⚠️ Jogo em andamento!','#FF8800'); return; }
+    const players = Object.values(room.players || {});
+    if(players.length >= 2){ toast('⚠️ Sala cheia!','#FF8800'); return; }
+
+    LOCAL.roomCode = code;
+    LOCAL.isHost = false;
+    const ch = CHARS[setup.char];
+
+    return db.ref(`rooms/${code}/players/${LOCAL.pid}`).set({
+      id: LOCAL.pid, name: setup.name, char: setup.char,
+      isHost: false, pop: ch.pop, wins: 0, online: true, action: '',
+    }).then(() => {
+      db.ref(`rooms/${code}/players/${LOCAL.pid}/online`).onDisconnect().set(false);
+      listenRoom(code);
+      toast(`🎉 Entrou na sala ${code}!`,'#34C759');
+    });
+  }).catch(e => toast('Erro: '+e.message,'#FF2D55'));
+}
+
+// ══════════════════════════════
+//  LISTENER PRINCIPAL
+// ══════════════════════════════
+let _roomRef = null;
+function listenRoom(code) {
+  if(_roomRef) _roomRef.off();
+  _roomRef = db.ref(`rooms/${code}`);
+  _roomRef.on('value', snap => {
+    const room = snap.val();
+    if(!room) return;
+    const players = Object.values(room.players || {});
+    const me = players.find(p => p.id === LOCAL.pid);
+    const opp = players.find(p => p.id !== LOCAL.pid);
+
+    if(room.status === 'waiting') {
+      updateLobbyPlayers(players, room);
+      if(LOCAL.isHost && players.length >= 2) {
+        setTimeout(() => startGame(room), 1800);
+      }
+      return;
+    }
+    if(room.status === 'playing') {
+      showScreen('s-game');
+      syncGame(room, me, opp);
+    }
+    if(room.status === 'finished') {
+      showFinalScreen(room);
+    }
+  });
+}
+
+function updateLobbyPlayers(players, room) {
+  const slots = document.getElementById('pslots');
+  if(!slots) return;
+  const host = players.find(p => p.isHost);
+  const guest = players.find(p => !p.isHost);
+  slots.innerHTML = `
+    <div class="pslot filled">
+      <div class="pslot-av">${host?CHARS[host.char]?.emoji||'👤':'👤'}</div>
+      <div class="pslot-info">
+        <div class="pslot-name" style="color:${host?CHARS[host.char]?.color||'#fff':'rgba(255,255,255,.4)'}">${host?.name||'...'}</div>
+        <div class="pslot-sub">${host?CHARS[host.char]?.role||'':''}</div>
+      </div>
+      <span class="badge badge-gold">HOST</span>
+    </div>
+    <div class="pslot ${guest?'filled':'empty'}">
+      <div class="pslot-av">${guest?CHARS[guest.char]?.emoji||'👤':'👤'}</div>
+      <div class="pslot-info">
+        <div class="pslot-name" style="color:${guest?CHARS[guest.char]?.color||'#fff':'rgba(255,255,255,.35)'}">${guest?.name||'Aguardando...'}</div>
+        <div class="pslot-sub">${guest?CHARS[guest.char]?.role||'':''}</div>
+      </div>
+      ${guest?'<span class="badge badge-green">PRONTO ✓</span>':''}
+    </div>`;
+  if(guest) {
+    document.querySelector('.dots')?.remove();
+    document.querySelector('[style*="2º jogador"]')?.remove();
+    toast(`🎮 ${guest.name} entrou na sala!`, CHARS[guest.char]?.color||'#34C759');
+  }
+}
+
+// ══════════════════════════════
+//  INICIAR JOGO (host)
+// ══════════════════════════════
+function startGame(room) {
+  if(!LOCAL.isHost) return;
+  db.ref(`rooms/${LOCAL.roomCode}/status`).once('value').then(s => {
+    if(s.val() === 'playing') return;
+    // Reset guards
+    challengeDone = false; resolvingChallenge = false;
+    resolvingVote = false; nominationDone = false; autoNomDone = false;
+    db.ref(`rooms/${LOCAL.roomCode}`).update({
+      status:'playing',
+      'gameData/phase':'challenge',
+      'gameData/week':1,
+      'gameData/leader':'',
+      'gameData/leaderName':'',
+      'gameData/leaderIsPlayer':false,
+      'gameData/nominated':[],
+      'gameData/voteResults':{},
+      'gameData/challengeScores':{},
+      'gameData/eliminated':'',
+      'gameData/elimChar':'',
+    });
+    toast('🎬 O JOGO COMEÇOU!','#FFD700');
+  });
+}
+
+// ══════════════════════════════
+//  SINCRONIZAR ESTADO
+// ══════════════════════════════
+function syncGame(room, me, opp) {
+  const gd = room.gameData || {};
+  const phase = gd.phase || 'challenge';
+  const week = gd.week || 1;
+  const leaderId = gd.leader || '';
+  const amLeader = leaderId === LOCAL.pid;
+
+  // HUD
+  document.getElementById('hud-week').textContent = `SEMANA ${week}`;
+  const phaseMap = {challenge:'PROVA',nominate:'INDICAÇÃO',vote:'VOTAÇÃO',result:'RESULTADO',final:'FINAL'};
+  const phaseColMap = {
+    challenge:'rgba(255,180,0,.2)',nominate:'rgba(175,82,222,.2)',
+    vote:'rgba(255,45,85,.2)',result:'rgba(52,199,89,.2)',final:'rgba(255,180,0,.3)'
+  };
+  const phEl = document.getElementById('hud-phase');
+  phEl.textContent = phaseMap[phase] || phase;
+  phEl.style.background = phaseColMap[phase] || 'rgba(255,255,255,.08)';
+  phEl.style.color = '#fff';
+
+  // HUD avatars
+  const players = Object.values(room.players || {});
+  document.getElementById('hud-avs').innerHTML = players.map(p =>
+    `<div class="hud-av ${p.id===LOCAL.pid?'me':''}" title="${p.name}">${CHARS[p.char]?.emoji||'👤'}</div>`
+  ).join('') + `<div style="font-size:9px;color:rgba(255,255,255,.25);margin-left:3px;font-family:'Space Mono'">${players.length}/2</div>`;
+
+  // VS bar
+  if(opp) {
+    const oc = CHARS[opp.char] || {};
+    document.getElementById('vsbar').innerHTML = `
+      <div class="vs-label">RIVAL</div>
+      <div class="vs-info">
+        <div class="vs-em">${oc.emoji||'👤'}</div>
+        <div class="vs-details">
+          <div class="vs-name" style="color:${oc.color||'#fff'}">${opp.name}${opp.id===leaderId?' 👑':''}</div>
+          <div class="vs-sub">⭐${opp.pop||0} pop · ${opp.wins||0}🏆</div>
+        </div>
+      </div>
+      <div class="vs-action">${opp.action||''}</div>
+      <div class="status-pill" style="background:${opp.online?'rgba(52,199,89,.15)':'rgba(255,45,85,.1)'};color:${opp.online?'#34C759':'#FF6B88'};border:1px solid ${opp.online?'rgba(52,199,89,.25)':'rgba(255,45,85,.15)'}">${opp.online?'● ONLINE':'○ OFF'}</div>`;
+  }
+
+  // Phase banner
+  const pb = document.getElementById('phase-banner');
+  const pbt = pb.querySelector('.txt');
+  if(phase === 'challenge') {
+    const myScore = gd.challengeScores?.[LOCAL.pid];
+    if(myScore) {
+      pb.className = 'phase-banner pb-wait';
+      pbt.textContent = `✅ Sua prova: ${myScore}pts — Aguardando ${opp?.name||'rival'}...`;
+    } else {
+      pb.className = 'phase-banner pb-action';
+      pbt.textContent = '⚡ COMPLETE A PROVA DO LÍDER!';
+    }
+  } else if(phase === 'nominate') {
+    if(amLeader) { pb.className='phase-banner pb-action'; pbt.textContent='👑 VOCÊ É O LÍDER — INDIQUE 2 PARA A BERLINDA!'; }
+    else { pb.className='phase-banner pb-wait'; pbt.textContent=`⏳ ${gd.leaderName||'Líder'} está escolhendo a berlinda...`; }
+  } else if(phase === 'vote') {
+    const myVote = gd.voteResults?.[LOCAL.pid];
+    if(myVote) { pb.className='phase-banner pb-wait'; pbt.textContent=`✅ Votou em ${myVote} — Aguardando...`; }
+    else { pb.className='phase-banner pb-action'; pbt.textContent='🗳️ HORA DE VOTAR NO PAREDÃO!'; }
+  } else if(phase === 'result') {
+    pb.className='phase-banner pb-info'; pbt.textContent='📢 RESULTADO DO PAREDÃO';
+  } else if(phase === 'final') {
+    pb.className='phase-banner pb-action'; pbt.textContent='🏆 GRANDE FINAL!';
+  }
+
+  // Render content
+  if(LOCAL.tab === 'game') renderPhase(phase, room, me, opp, amLeader, gd, week);
+  else if(LOCAL.tab === 'rank') renderRank(room, me, opp);
+}
+
+// ══════════════════════════════
+//  RENDERIZAR FASE
+// ══════════════════════════════
+function renderPhase(phase, room, me, opp, amLeader, gd, week) {
+  if(phase==='challenge') renderChallenge(room,me,opp,gd,week);
+  else if(phase==='nominate') renderNominate(room,me,opp,amLeader,gd);
+  else if(phase==='vote') renderVote(room,me,opp,gd);
+  else if(phase==='result') renderResult(room,me,opp,gd,week);
+  else if(phase==='final') renderFinal(room,me,opp,gd);
+}
+
+// ══════════════════════════════
+//  FASE 1: PROVA DO LÍDER
+// ══════════════════════════════
+let _timingInterval = null;
+let _timingPos = 0, _timingDir = 1, _timingScore = 0, _timingTries = 3;
+let _wheelAngle = 0;
+let _wheelInterval = null;
+
+function renderChallenge(room, me, opp, gd, week) {
+  const c = document.getElementById('content');
+  const myScore = gd.challengeScores?.[LOCAL.pid] || 0;
+  const oppScore = opp ? (gd.challengeScores?.[opp.id] || 0) : 0;
+  const myDone = myScore > 0;
+  const oppDone = opp ? oppScore > 0 : false;
+  const chalType = (week % 2 === 0) ? 'wheel' : 'timing'; // alternates
+
+  c.innerHTML = `
+    <div class="gcard">
+      <div class="gc-title" style="color:#FFD700">🏆 PROVA DO LÍDER</div>
+      <div class="gc-sub">SEMANA ${week} · ${chalType==='wheel'?'ROLETA DO DESTINO':'PROVA DO BOTÃO'}</div>
+
+      <div class="hint">
+        <strong>Como funciona:</strong> Cada participante completa a prova individualmente.
+        O maior pontuador vira o <strong>Líder da Semana</strong>, ganha imunidade e indica
+        2 pessoas para o paredão.
+      </div>
+
+      <div class="scores-row">
+        <div class="score-box me">
+          <div class="sb-label">Você</div>
+          <div class="sb-em">${CHARS[me?.char]?.emoji||'👤'}</div>
+          <div class="sb-score" style="color:#FFD700">${myScore>0?myScore+'pts':'—'}</div>
+          <div class="sb-status" style="color:${myDone?'#34C759':'rgba(255,255,255,.3)'}">${myDone?'✅ Finalizado':'Aguardando...'}</div>
+        </div>
+        <div style="display:flex;align-items:center;padding:0 4px;font-family:'Anton',sans-serif;font-size:20px;color:rgba(255,255,255,.15)">VS</div>
+        <div class="score-box opp">
+          <div class="sb-label">${opp?.name||'Rival'}</div>
+          <div class="sb-em">${opp?CHARS[opp.char]?.emoji:'👤'}</div>
+          <div class="sb-score" style="color:#007AFF">${oppDone?oppScore+'pts':'—'}</div>
+          <div class="sb-status" style="color:${oppDone?'#34C759':'rgba(255,255,255,.3)'}">${oppDone?'✅ Finalizado':'Jogando...'}</div>
+        </div>
+      </div>
+
+      ${myDone ? `
+        <div class="ibox ibox-green">
+          <div class="ibox-speaker" style="color:#34C759">✅ Prova Concluída!</div>
+          <div class="ibox-text">Você marcou ${myScore} pontos. Aguardando ${opp?.name||'rival'} terminar a prova...</div>
+        </div>
+        ${!oppDone?'<div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>':''}
+        ${myDone && oppDone && LOCAL.isHost ? `
+          <div class="acts">
+            <button class="act act-gold" onclick="resolveChallenge()">📢 ANUNCIAR LÍDER DA SEMANA →</button>
+          </div>` : ''}
+      ` : `
+        <div class="chal-box" id="chal-box">
+          <div class="chal-title">${chalType==='wheel'?'🎡 ROLETA DO DESTINO':'⏱️ PROVA DO BOTÃO'}</div>
+          <div class="chal-desc">${chalType==='wheel'
+            ?'Gire a roleta — onde parar, essa é sua pontuação!'
+            :'Clique quando o cursor estiver na zona certa!'}</div>
+          <div id="chal-inner"></div>
+        </div>
+      `}
+    </div>`;
+
+  if(!myDone && !challengeDone) {
+    if(chalType === 'timing') initTimingGame();
+    else initWheelGame();
+  }
+
+  // Auto-announce if both done and host
+  if(myDone && oppDone && LOCAL.isHost && !resolvingChallenge) {
+    resolvingChallenge = true;
+    setTimeout(resolveChallenge, 2500);
+  }
+}
+
+// — Timing Game —
+function initTimingGame() {
+  const inner = document.getElementById('chal-inner');
+  if(!inner) return;
+  clearInterval(_timingInterval);
+  _timingPos = 0; _timingDir = 1; _timingScore = 0; _timingTries = 3;
+
+  inner.innerHTML = `
+    <div class="t-wrap" id="tbar" onclick="timingTap()">
+      <div class="t-zone" style="left:20%;width:60%"></div>
+      <div class="t-zone perfect" style="left:38%;width:24%"></div>
+      <div class="t-cursor" id="tcur" style="left:0%"></div>
+    </div>
+    <div class="t-msg" id="tmsg" style="color:rgba(255,255,255,.6)">Toque quando o cursor estiver na zona!</div>
+    <div class="t-tries" id="ttries">3 tentativas restantes</div>
+    <div style="display:flex;gap:6px;justify-content:center;margin-bottom:12px" id="t-score-dots">
+      ${[0,1,2].map(i=>`<div id="tsd-${i}" style="width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:13px;font-family:'Anton',sans-serif;color:rgba(255,255,255,.3)">—</div>`).join('')}
+    </div>
+    <button class="act act-gold" onclick="timingTap()" id="tap-btn">⚡ APERTAR AGORA!</button>`;
+
+  _timingInterval = setInterval(() => {
+    _timingPos += _timingDir * 2.2;
+    if(_timingPos >= 98 || _timingPos <= 0) _timingDir *= -1;
+    const cur = document.getElementById('tcur');
+    if(cur) cur.style.left = _timingPos + '%';
+    else clearInterval(_timingInterval);
+  }, 16);
+}
+
+function timingTap() {
+  if(_timingTries <= 0 || challengeDone) return;
+  const inPerfect = _timingPos >= 38 && _timingPos <= 62;
+  const inGood = _timingPos >= 20 && _timingPos <= 80;
+  const triesLeft = _timingTries - 1;
+  let pts = 0, label = '';
+
+  if(inPerfect) { pts = 40; label = '🌟 PERFEITO! +40'; }
+  else if(inGood) { pts = 20; label = '✅ BOM! +20'; }
+  else { pts = 0; label = '❌ Errou!'; }
+  _timingScore += pts;
+
+  const tryIdx = 3 - _timingTries;
+  const dot = document.getElementById(`tsd-${tryIdx}`);
+  if(dot) {
+    dot.textContent = pts > 0 ? '+'+pts : '0';
+    dot.style.color = inPerfect ? '#FFD700' : inGood ? '#34C759' : '#FF2D55';
+    dot.style.background = inPerfect ? 'rgba(255,215,0,.12)' : inGood ? 'rgba(52,199,89,.1)' : 'rgba(255,45,85,.08)';
+    dot.style.borderColor = inPerfect ? 'rgba(255,215,0,.3)' : inGood ? 'rgba(52,199,89,.2)' : 'rgba(255,45,85,.15)';
+  }
+
+  const msg = document.getElementById('tmsg');
+  if(msg) { msg.textContent = label; msg.style.color = inPerfect?'#FFD700':inGood?'#34C759':'#FF6B88'; }
+  _timingTries--;
+
+  const tries = document.getElementById('ttries');
+  if(tries) tries.textContent = `${_timingTries} tentativa${_timingTries!==1?'s':''} restante${_timingTries!==1?'s':''}`;
+
+  if(_timingTries <= 0) {
+    clearInterval(_timingInterval);
+    challengeDone = true;
+    const btn = document.getElementById('tap-btn');
+    if(btn) btn.disabled = true;
+    const finalScore = Math.max(1, _timingScore);
+    if(msg) msg.textContent = `🏁 Total: ${finalScore} pontos!`;
+    setTimeout(() => submitChallengeScore(finalScore), 900);
+  }
+}
+
+// — Wheel Game —
+const WHEEL_SEGS = [
+  {label:'LÍDER!',color:'#FFD700',val:100},
+  {label:'+30',color:'#34C759',val:30},
+  {label:'+20',color:'#007AFF',val:20},
+  {label:'+5',color:'#666',val:5},
+  {label:'+55',color:'#AF52DE',val:55},
+  {label:'+80',color:'#FF8800',val:80},
+  {label:'+15',color:'#FF44AA',val:15},
+  {label:'+45',color:'#FF5533',val:45},
+];
+
+function initWheelGame() {
+  const inner = document.getElementById('chal-inner');
+  if(!inner) return;
+  _wheelAngle = 0;
+  const size = Math.min(190, window.innerWidth * 0.46);
+  const n = WHEEL_SEGS.length;
+  const segs = WHEEL_SEGS.map((s,i) => {
+    const a = 360/n, sa=(a*i-90)*Math.PI/180, ea=(a*(i+1)-90)*Math.PI/180;
+    const x1=50+48*Math.cos(sa),y1=50+48*Math.sin(sa);
+    const x2=50+48*Math.cos(ea),y2=50+48*Math.sin(ea);
+    const ma=((a*i+a/2)-90)*Math.PI/180;
+    const tx=50+32*Math.cos(ma),ty=50+32*Math.sin(ma);
+    return `<path d="M50,50 L${x1},${y1} A48,48 0 0,1 ${x2},${y2} Z" fill="${s.color}" stroke="rgba(0,0,0,.4)" stroke-width=".8"/>
+      <text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="middle" fill="white" font-size="4.2" font-weight="bold" font-family="Anton,sans-serif">${s.label}</text>`;
+  }).join('');
+  inner.innerHTML = `
+    <div class="wheel-wrap">
+      <div class="wheel-svg-cont">
+        <div class="wheel-arrow">⬇️</div>
+        <svg id="wsvg" width="${size}" height="${size}" viewBox="0 0 100 100"
+          style="border-radius:50%;box-shadow:0 0 30px rgba(0,0,0,.6);display:block">
+          ${segs}
+          <circle cx="50" cy="50" r="6" fill="#080810" stroke="rgba(255,255,255,.3)" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <div class="wheel-result" id="wresult" style="color:rgba(255,255,255,.5)">Gire e descubra seu destino!</div>
+      <button class="wheel-btn" id="wspin" onclick="doWheelSpin()">🎡 GIRAR!</button>
+    </div>`;
+}
+
+function doWheelSpin() {
+  if(challengeDone) return;
+  challengeDone = true;
+  const btn = document.getElementById('wspin');
+  if(btn) btn.disabled = true;
+  const svg = document.getElementById('wsvg');
+  const total = 1200 + Math.random() * 900;
+  let speed = 9, cur = _wheelAngle;
+  clearInterval(_wheelInterval);
+  _wheelInterval = setInterval(() => {
+    cur += speed;
+    speed *= 0.987;
+    if(svg) svg.style.transform = `rotate(${cur}deg)`;
+    if(speed < 0.28) {
+      clearInterval(_wheelInterval);
+      _wheelAngle = cur;
+      const segSize = 360 / WHEEL_SEGS.length;
+      const normAngle = ((cur % 360) + 360) % 360;
+      const idx = Math.floor(((360 - normAngle + segSize/2) % 360) / segSize) % WHEEL_SEGS.length;
+      const seg = WHEEL_SEGS[idx];
+      const res = document.getElementById('wresult');
+      if(res){ res.textContent = `🎯 ${seg.label} — ${seg.val} pontos!`; res.style.color = seg.color; }
+      setTimeout(() => submitChallengeScore(seg.val), 1100);
+    }
+  }, 16);
+}
+
+function submitChallengeScore(score) {
+  if(!LOCAL.roomCode) return;
+  db.ref(`rooms/${LOCAL.roomCode}/gameData/challengeScores/${LOCAL.pid}`).set(score);
+  db.ref(`rooms/${LOCAL.roomCode}/players/${LOCAL.pid}/action`).set(`Prova: ${score}pts`);
+  toast(`🏆 Pontuação registrada: ${score}pts!`,'#FFD700');
+}
+
+function resolveChallenge() {
+  if(!LOCAL.isHost) return;
+  db.ref(`rooms/${LOCAL.roomCode}`).once('value').then(snap => {
+    const room = snap.val(); if(!room) return;
+    const gd = room.gameData || {};
+    const players = Object.values(room.players||{});
+    const scores = gd.challengeScores || {};
+
+    // All entries
+    const all = [
+      ...players.map(p => ({id:p.id, name:p.name, score:scores[p.id]||0, isPlayer:true})),
+      ...Object.values(room.npcs||{}).map(n => ({id:n.id, name:n.name, score:Math.floor(Math.random()*65)+20, isNPC:true})),
+    ].sort((a,b) => b.score - a.score);
+
+    const leader = all[0];
+    db.ref(`rooms/${LOCAL.roomCode}/gameData`).update({
+      leader: leader.id,
+      leaderName: leader.name,
+      leaderIsPlayer: !!leader.isPlayer,
+      phase: 'nominate',
+    });
+    toast(`👑 ${leader.name} é o LÍDER da semana!`,'#FFD700');
+
+    // If NPC is leader, trigger auto-nominate
+    if(!leader.isPlayer) {
+      setTimeout(() => autoNominate(room, leader, gd), 2000);
+    }
+  });
+}
+
+// ══════════════════════════════
+//  FASE 2: INDICAÇÃO (BERLINDA)
+// ══════════════════════════════
+let _selNoms = []; // {id, name, char}
+
+function renderNominate(room, me, opp, amLeader, gd) {
+  const c = document.getElementById('content');
+  const leaderName = gd.leaderName || '?';
+  const leaderIsPlayer = gd.leaderIsPlayer;
+  const nominated = Array.isArray(gd.nominated) ? gd.nominated : [];
+
+  // --- BERLINDA JÁ DEFINIDA ---
+  if(nominated.length >= 2) {
+    const nomNames = nominated.map(n => typeof n==='object' ? n.name : n);
+    c.innerHTML = `
+      <div class="gcard">
+        <div class="gc-title" style="color:#FFD700">👑 BERLINDA DEFINIDA!</div>
+        <div class="gc-sub">Líder: ${leaderName}</div>
+        <div class="ibox ibox-gold">
+          <div class="ibox-speaker" style="color:#FFD700">👑 ${leaderName.toUpperCase()}</div>
+          <div class="ibox-text">Fiz minha escolha com base em estratégia. A berlinda está definida!</div>
+        </div>
+        <div style="font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:10px">❌ Na Berlinda Esta Semana:</div>
+        <div class="vgrid">
+          ${nominated.map(nom => {
+            const n = typeof nom==='object' ? nom : {name:nom, char:nom};
+            const ch = CHARS[n.char||n.name] || {};
+            return `<div style="padding:16px 12px;border-radius:12px;background:rgba(255,45,85,.08);border:1.5px solid rgba(255,45,85,.25);text-align:center">
+              <div style="font-size:32px;margin-bottom:6px">${ch.emoji||'👤'}</div>
+              <div style="font-family:'Anton',sans-serif;font-size:15px;letter-spacing:1.5px;color:#FF6B88">${n.name}</div>
+              <div style="font-size:9px;color:var(--muted);margin-top:3px">${ch.role||'Participante'}</div>
+            </div>`;
+          }).join('')}
+        </div>
+        ${LOCAL.isHost ? `
+          <div class="acts" style="margin-top:14px">
+            <button class="act act-gold" onclick="goToVote()">🗳️ INICIAR VOTAÇÃO DO PAREDÃO →</button>
+          </div>` : `
+          <div style="margin-top:14px">
+            <div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+            <div style="text-align:center;font-size:11px;color:var(--muted);letter-spacing:1px">Aguardando host iniciar votação...</div>
+          </div>`}
+      </div>`;
+    return;
+  }
+
+  // --- EU SOU O LÍDER (jogador real) ---
+  if(amLeader) {
+    c.innerHTML = `
+      <div class="gcard">
+        <div class="gc-title" style="color:#FFD700">👑 VOCÊ É O LÍDER!</div>
+        <div class="gc-sub">IMUNIDADE GARANTIDA ESTA SEMANA</div>
+        <div class="ibox ibox-gold">
+          <div class="ibox-speaker" style="color:#FFD700">👑 ${LOCAL.myName.toUpperCase()}</div>
+          <div class="ibox-text">Como Líder da Semana, você tem imunidade total e deve indicar
+          exatamente 2 participantes para o paredão.</div>
+        </div>
+        <div class="hint">
+          <strong>Regras:</strong> Você não pode se indicar (está imune).
+          Clique em 2 participantes para selecioná-los.
+          Confirme quando estiver pronto.
+        </div>
+        <div class="nom-count-bar">
+          <div class="ncb-text">BERLINDA: <span id="nom-n">0</span>/2</div>
+          <div class="ncb-dots">
+            <div class="ncb-dot" id="ncb-0"></div>
+            <div class="ncb-dot" id="ncb-1"></div>
+          </div>
+        </div>
+        <div class="vgrid" id="nom-grid"></div>
+        <div class="acts" style="margin-top:12px">
+          <button class="act act-red" id="btn-confirm-nom" onclick="confirmNom()" disabled>
+            ❌ CONFIRMAR BERLINDA
+          </button>
+        </div>
+      </div>`;
+    _selNoms = [];
+    buildNomGrid(room, gd);
+    return;
+  }
+
+  // --- NPC É O LÍDER ---
+  if(!leaderIsPlayer) {
+    if(LOCAL.isHost && !autoNomDone) {
+      autoNomDone = true;
+      setTimeout(() => autoNominate(room, {id:gd.leader, name:gd.leaderName}, gd), 2000);
+    }
+    c.innerHTML = `
+      <div class="gcard">
+        <div class="gc-title" style="color:#FFD700">👑 ${leaderName} É O LÍDER!</div>
+        <div class="gc-sub">NPC LIDERANDO ESTA SEMANA</div>
+        <div class="ibox ibox-gold">
+          <div class="ibox-speaker" style="color:#FFD700">📺 PRODUÇÃO</div>
+          <div class="ibox-text">${leaderName} está deliberando sobre quem vai para o paredão esta semana...</div>
+        </div>
+        <div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+        <div style="text-align:center;font-size:11px;color:var(--muted);letter-spacing:1px">Aguardando indicação do Líder...</div>
+      </div>`;
+    return;
+  }
+
+  // --- OUTRO JOGADOR É O LÍDER ---
+  c.innerHTML = `
+    <div class="gcard">
+      <div class="gc-title" style="color:#FFD700">👑 ${leaderName} É O LÍDER!</div>
+      <div class="gc-sub">AGUARDANDO INDICAÇÃO</div>
+      <div class="ibox ibox-blue">
+        <div class="ibox-speaker" style="color:#5AA5FF">📺 PRODUÇÃO</div>
+        <div class="ibox-text">${leaderName} está pensando em quem indicar para o paredão.
+        Você está salvo(a) até o Líder decidir.</div>
+      </div>
+      <div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <div style="text-align:center;font-size:11px;color:var(--muted);letter-spacing:1px">Aguardando ${leaderName} indicar a berlinda...</div>
+    </div>`;
+}
+
+function buildNomGrid(room, gd) {
+  const grid = document.getElementById('nom-grid');
+  if(!grid) return;
+  const leaderId = gd.leader;
+  const players = Object.values(room.players||{}).filter(p => p.id !== leaderId);
+  const npcs = Object.values(room.npcs||{});
+  const all = [...players, ...npcs];
+
+  grid.innerHTML = all.map(p => {
+    const uid = p.id||p.name;
+    const ch = CHARS[p.char||p.name] || {};
+    return `<div class="vcard" id="nc-${uid}" onclick="toggleNom('${uid}','${p.name}','${p.char||p.name}')">
+      <div class="vc-em">${ch.emoji||'👤'}</div>
+      <div class="vc-name" style="color:${ch.color||'#fff'}">${p.name}</div>
+      <div class="vc-sub">⭐${p.pop||50} · ${ch.role||'NPC'}</div>
+    </div>`;
+  }).join('');
+}
+
+function toggleNom(uid, name, charKey) {
+  if(nominationDone) return;
+  const idx = _selNoms.findIndex(n => n.id === uid);
+  if(idx >= 0) {
+    _selNoms.splice(idx, 1);
+    document.getElementById(`nc-${uid}`)?.classList.remove('picked');
+  } else {
+    if(_selNoms.length >= 2) { toast('⚠️ Já selecionou 2! Desmarque um primeiro.','#FF8800'); return; }
+    _selNoms.push({id:uid, name, char:charKey});
+    document.getElementById(`nc-${uid}`)?.classList.add('picked');
+  }
+  // Update count
+  const cnt = document.getElementById('nom-n');
+  if(cnt) cnt.textContent = _selNoms.length;
+  for(let i=0;i<2;i++) {
+    const dot = document.getElementById(`ncb-${i}`);
+    if(dot) dot.className = 'ncb-dot' + (i < _selNoms.length ? ' filled' : '');
+  }
+  const btn = document.getElementById('btn-confirm-nom');
+  if(btn) btn.disabled = _selNoms.length !== 2;
+}
+
+function confirmNom() {
+  if(_selNoms.length !== 2 || nominationDone) return;
+  nominationDone = true;
+  const picks = _selNoms.map(n => ({id:n.id, name:n.name, char:n.char}));
+  db.ref(`rooms/${LOCAL.roomCode}/gameData/nominated`).set(picks);
+  db.ref(`rooms/${LOCAL.roomCode}/players/${LOCAL.pid}/action`).set(`Indicou: ${_selNoms.map(n=>n.name).join(' e ')}`);
+  toast(`❌ Berlinda: ${_selNoms.map(n=>n.name).join(' e ')}!`,'#FF2D55');
+}
+
+function autoNominate(room, leader, gd) {
+  const leaderId = leader.id||gd.leader;
+  const players = Object.values(room.players||{});
+  const npcs = Object.values(room.npcs||{}).filter(n => n.id !== leaderId);
+  const pool = [...players, ...npcs];
+  // Shuffle
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+  const picks = pool.slice(0,2).map(p => ({id:p.id, name:p.name, char:p.char||p.name}));
+  db.ref(`rooms/${LOCAL.roomCode}/gameData/nominated`).set(picks);
+  toast(`👑 ${leader.name||gd.leaderName} indicou a berlinda!`,'#FF8800');
+}
+
+function goToVote() {
+  if(!LOCAL.isHost) return;
+  // Simulate NPC votes before opening
+  db.ref(`rooms/${LOCAL.roomCode}/gameData/phase`).set('vote');
+}
+
+// ══════════════════════════════
+//  FASE 3: VOTAÇÃO
+// ══════════════════════════════
+function renderVote(room, me, opp, gd) {
+  const c = document.getElementById('content');
+  const nominated = Array.isArray(gd.nominated) ? gd.nominated : [];
+  const voteResults = gd.voteResults || {};
+  const myVote = voteResults[LOCAL.pid];
+  const oppVote = opp ? voteResults[opp.id] : 'auto';
+  const bothVoted = myVote && (oppVote || !opp);
+
+  c.innerHTML = `
+    <div class="gcard">
+      <div class="gc-title" style="color:#FF2D55">🗳️ HORA DO PAREDÃO!</div>
+      <div class="gc-sub">VOTE EM QUEM DEVE SAIR DA CASA</div>
+
+      ${myVote ? `
+        <div class="ibox ibox-green">
+          <div class="ibox-speaker" style="color:#34C759">✅ VOTO REGISTRADO</div>
+          <div class="ibox-text">Você votou em <strong style="color:#FF6B88">${myVote}</strong>. Seu voto não pode ser alterado.</div>
+        </div>
+        ${bothVoted && LOCAL.isHost ? `
+          <div class="acts">
+            <button class="act act-gold" onclick="resolveVote()">📢 REVELAR RESULTADO →</button>
+          </div>` : `
+          <div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+          <div style="text-align:center;font-size:11px;color:var(--muted)">Aguardando ${opp?.name||'rival'} votar...</div>`}
+      ` : `
+        <div class="ibox ibox-red">
+          <div class="ibox-speaker" style="color:#FF6B88">${CHARS[me?.char]?.emoji||'👤'} CONFESSIONÁRIO</div>
+          <div class="ibox-text">"${CHARS[me?.char]?.lines?.vote||'Preciso votar com sabedoria...'}"</div>
+        </div>
+        <div class="hint">
+          <strong>Lembre-se:</strong> O Líder está imune.
+          Os participantes no paredão recebem votos da casa + votação popular simulada.
+          O mais votado é <strong>eliminado</strong>.
+        </div>
+        <div style="font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:10px">Vote em quem deve sair:</div>
+        <div class="vgrid">
+          ${nominated.map(nom => {
+            const n = typeof nom==='object' ? nom : {name:nom, char:nom};
+            const ch = CHARS[n.char||n.name] || {};
+            return `<div class="vcard" onclick="castVote('${n.name}','${n.char||n.name}')">
+              <div class="vc-em">${ch.emoji||'👤'}</div>
+              <div class="vc-name" style="color:${ch.color||'#fff'}">${n.name}</div>
+              <div class="vc-sub">${ch.role||'Participante'}</div>
+            </div>`;
+          }).join('')}
+        </div>
+      `}
+    </div>`;
+
+  if(bothVoted && LOCAL.isHost && !resolvingVote) {
+    resolvingVote = true;
+    setTimeout(resolveVote, 2500);
+  }
+}
+
+function castVote(name, charKey) {
+  if(!LOCAL.roomCode) return;
+  db.ref(`rooms/${LOCAL.roomCode}/gameData/voteResults/${LOCAL.pid}`).set(name);
+  db.ref(`rooms/${LOCAL.roomCode}/players/${LOCAL.pid}/action`).set(`Votou em ${name}`);
+  toast(`🗳️ Voto em ${name} registrado!`,'#FF2D55');
+}
+
+function resolveVote() {
+  if(!LOCAL.isHost) return;
+  db.ref(`rooms/${LOCAL.roomCode}`).once('value').then(snap => {
+    const room = snap.val(); if(!room) return;
+    const gd = room.gameData || {};
+    const nominated = Array.isArray(gd.nominated) ? gd.nominated : [];
+    const playerVotes = gd.voteResults || {};
+
+    // Build vote count map
+    const counts = {};
+    nominated.forEach(nom => {
+      const name = typeof nom==='object' ? nom.name : nom;
+      counts[name] = 0;
+    });
+
+    // Count player votes
+    Object.values(playerVotes).forEach(v => { if(counts[v] !== undefined) counts[v]++; });
+
+    // Simulated NPC votes (public/audience vote): 4-8 random votes
+    const npcVoteCount = Math.floor(Math.random()*5) + 4;
+    const nomNames = Object.keys(counts);
+    for(let i=0; i<npcVoteCount; i++) {
+      const pick = nomNames[Math.floor(Math.random()*nomNames.length)];
+      if(pick) counts[pick]++;
+    }
+
+    // Find eliminated (most votes)
+    const sorted = Object.entries(counts).sort((a,b) => b[1]-a[1]);
+    const eliminated = sorted[0]?.[0] || nomNames[0];
+
+    // Find char of eliminated
+    let elimChar = eliminated;
+    nominated.forEach(nom => {
+      if(typeof nom==='object' && nom.name===eliminated) elimChar = nom.char||nom.name;
+    });
+
+    db.ref(`rooms/${LOCAL.roomCode}/gameData`).update({
+      phase:'result', eliminated, elimChar,
+      voteResults: counts,
+    });
+  });
+}
+
+// ══════════════════════════════
+//  FASE 4: RESULTADO
+// ══════════════════════════════
+function renderResult(room, me, opp, gd, week) {
+  const c = document.getElementById('content');
+  const elim = gd.eliminated || '';
+  const elimChar = gd.elimChar || elim;
+  const counts = gd.voteResults || {};
+  const ch = CHARS[elimChar] || CHARS[elim] || {};
+  const iAmElim = me && me.name === elim;
+  const isLast = week >= 7;
+  const total = Object.values(counts).reduce((a,b)=>a+b,0);
+  const maxVotes = Math.max(...Object.values(counts), 1);
+
+  c.innerHTML = `
+    <div class="gcard" style="border-color:rgba(255,45,85,.2);background:linear-gradient(180deg,rgba(255,45,85,.05),transparent 60%)">
+      <div class="gc-title" style="color:#FF2D55">📢 RESULTADO</div>
+      <div class="gc-sub">PAREDÃO SEMANA ${week} · ${total} VOTOS TOTAIS</div>
+
+      <div style="text-align:center;padding:20px 0 14px">
+        <div style="font-size:clamp(56px,14vw,80px);line-height:1;margin-bottom:10px;animation:trophyBounce .8s ease infinite">${ch.emoji||'👤'}</div>
+        <div class="info-pill ip-red" style="margin-bottom:10px">ELIMINADO(A)</div>
+        <div style="font-family:'Anton',sans-serif;font-size:clamp(28px,8vw,46px);letter-spacing:3px;color:${ch.color||'#fff'};line-height:1.1;margin-bottom:4px">${elim.toUpperCase()}</div>
+        <div style="font-size:11px;color:var(--muted)">${ch.role||'Participante'}</div>
+      </div>
+
+      <div style="margin-bottom:14px">
+        <div style="font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:8px">📊 Contagem de Votos:</div>
+        ${Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([name,votes]) => {
+          const pct = Math.round((votes/maxVotes)*100);
+          const isElim = name === elim;
+          return `<div class="vote-bar">
+            <div class="vb-name" style="color:${isElim?'#FF6B88':'rgba(255,255,255,.6)'}">${name}</div>
+            <div class="vb-track">
+              <div class="vb-fill" style="width:${pct}%;background:${isElim?'linear-gradient(90deg,#FF2D55,#C0000F)':'linear-gradient(90deg,rgba(255,255,255,.2),rgba(255,255,255,.1))'}">
+                <span class="vb-val" style="color:${isElim?'#fff':'rgba(255,255,255,.6)'}">${votes}v</span>
+              </div>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+
+      <div class="ibox ibox-red">
+        <div class="ibox-speaker" style="color:#FF6B88">${ch.emoji||'👤'} ${elim.toUpperCase()}</div>
+        <div class="ibox-text">"${ch.lines?.lose||'Que experiência incrível foi essa...'}"</div>
+      </div>
+
+      ${iAmElim ? `
+        <div style="padding:12px;background:rgba(255,45,85,.08);border:1.5px solid rgba(255,45,85,.2);border-radius:12px;text-align:center;margin-bottom:10px">
+          <div style="font-family:'Anton',sans-serif;font-size:18px;color:#FF6B88;letter-spacing:2px">VOCÊ FOI ELIMINADO(A)!</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px">Você pode continuar acompanhando o jogo</div>
+        </div>` : ''}
+
+      ${LOCAL.isHost ? `
+        <div class="acts">
+          <button class="act act-gold" onclick="nextWeek(${week})" style="font-size:clamp(14px,3.5vw,17px)">
+            ${isLast ? '🏆 IR PARA A GRANDE FINAL!' : `▶ AVANÇAR PARA SEMANA ${week+1}`}
+          </button>
+        </div>` : `
+        <div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+        <div style="text-align:center;font-size:11px;color:var(--muted)">Aguardando host avançar...</div>`}
+    </div>`;
+}
+
+function nextWeek(w) {
+  if(!LOCAL.isHost) return;
+  const next = w + 1;
+  // Reset guards
+  challengeDone = false; resolvingChallenge = false;
+  resolvingVote = false; nominationDone = false; autoNomDone = false;
+
+  if(next > 7) {
+    db.ref(`rooms/${LOCAL.roomCode}/gameData/phase`).set('final');
+  } else {
+    db.ref(`rooms/${LOCAL.roomCode}/gameData`).update({
+      phase:'challenge', week:next,
+      leader:'', leaderName:'', leaderIsPlayer:false,
+      nominated:[], voteResults:{}, challengeScores:{},
+      eliminated:'', elimChar:'',
+    });
+    db.ref(`rooms/${LOCAL.roomCode}/week`).set(next);
+  }
+}
+
+// ══════════════════════════════
+//  FASE 5: FINAL
+// ══════════════════════════════
+function renderFinal(room, me, opp, gd) {
+  const c = document.getElementById('content');
+  const players = Object.values(room.players||{});
+  c.innerHTML = `
+    <div class="gcard" style="background:linear-gradient(180deg,rgba(255,180,0,.08),transparent 60%);border-color:rgba(255,180,0,.2)">
+      <div class="gc-title" style="color:#FFD700">🏆 GRANDE FINAL!</div>
+      <div class="gc-sub">OS DOIS FINALISTAS SE ENFRENTAM</div>
+      <div class="hint">
+        <strong>Como funciona a Final:</strong> A audiência do Brasil decide o campeão!
+        O participante com maior popularidade e mais vitórias vence.
+      </div>
+      <div class="scores-row" style="margin-bottom:16px">
+        ${players.map(p => {
+          const ch = CHARS[p.char]||{};
+          const isMe = p.id===LOCAL.pid;
+          return `<div class="score-box ${isMe?'me':'opp'}">
+            <div class="sb-label">${isMe?'Você':p.name}</div>
+            <div class="sb-em">${ch.emoji||'👤'}</div>
+            <div class="sb-score" style="color:${ch.color||'#fff'}">${p.name}</div>
+            <div class="sb-status" style="color:var(--muted)">⭐${p.pop||0} · ${p.wins||0}🏆</div>
+          </div>`;
+        }).join('<div style="display:flex;align-items:center;padding:0 4px;font-family:Anton,sans-serif;font-size:24px;color:rgba(255,255,255,.12)">VS</div>')}
+      </div>
+      ${LOCAL.isHost ? `
+        <div class="acts">
+          <button class="act act-gold" style="font-size:clamp(14px,3.5vw,18px)" onclick="runFinal()">🏆 REVELAR O GRANDE CAMPEÃO!</button>
+        </div>` : `
+        <div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+        <div style="text-align:center;font-size:11px;color:var(--muted)">Aguardando host revelar o campeão...</div>`}
+    </div>`;
+}
+
+function runFinal() {
+  db.ref(`rooms/${LOCAL.roomCode}`).once('value').then(snap => {
+    const room = snap.val(); if(!room) return;
+    const players = Object.values(room.players||{});
+    // Score = pop + wins*15 + random audience bonus (0-30)
+    const winner = [...players].sort((a,b) =>
+      ((b.pop||0) + (b.wins||0)*15 + Math.random()*30) -
+      ((a.pop||0) + (a.wins||0)*15 + Math.random()*30)
+    )[0];
+    db.ref(`rooms/${LOCAL.roomCode}`).update({
+      status:'finished',
+      winner: winner.id,
+      winnerName: winner.name,
+      winnerChar: winner.char,
+    });
+  });
+}
+
+function showFinalScreen(room) {
+  showScreen('s-final');
+  const ch = CHARS[room.winnerChar]||{};
+  const isMe = room.winner === LOCAL.pid;
+  const players = Object.values(room.players||{});
+  if(isMe) spawnConfetti();
+  document.getElementById('final-wrap').innerHTML = `
+    <span class="trophy-anim">${isMe?'🏆':'🥈'}</span>
+    <div class="final-title">${isMe?'VOCÊ VENCEU!':(room.winnerName||'?').toUpperCase()+' VENCEU!'}</div>
+    <div style="font-size:40px;margin:6px 0">${ch.emoji||'👤'}</div>
+    <div class="final-quote">"${ch.lines?.win||'Que jogo incrível foi esse!'}"</div>
+    <div class="div"></div>
+    <div class="final-stats">
+      ${players.map(p => {
+        const pc = CHARS[p.char]||{};
+        const isW = p.id === room.winner;
+        return `<div class="fstat" style="${isW?'border-color:rgba(255,180,0,.3);background:rgba(255,180,0,.06)':''}">
+          <div class="fstat-v" style="color:${pc.color||'#fff'}">${pc.emoji||'👤'}</div>
+          <div style="font-family:'Anton',sans-serif;font-size:14px;letter-spacing:1px;color:${pc.color||'#fff'};margin-top:4px">${p.name}</div>
+          <div style="display:flex;gap:6px;justify-content:center;margin-top:6px;flex-wrap:wrap">
+            <span class="info-pill ip-gold">⭐${p.pop||0}</span>
+            <span class="info-pill ip-blue">${p.wins||0}🏆</span>
+          </div>
+          ${isW?'<div style="margin-top:6px"><span class="info-pill ip-gold">CAMPEÃO ✓</span></div>':''}
+        </div>`;
+      }).join('')}
+    </div>
+    <div style="margin-top:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button onclick="location.reload()" class="btn btn-gold" style="width:auto;padding:14px 32px">🔄 Nova Partida</button>
+    </div>`;
+}
+
+// ══════════════════════════════
+//  RANKING TAB
+// ══════════════════════════════
+function renderRank(room, me, opp) {
+  const c = document.getElementById('content');
+  const players = Object.values(room.players||{}).sort((a,b)=>(b.pop||0)-(a.pop||0));
+  const npcs = Object.values(room.npcs||{}).slice(0,5).sort((a,b)=>(b.pop||0)-(a.pop||0));
+  const all = [...players, ...npcs];
+
+  c.innerHTML = `
+    <div class="gcard">
+      <div class="gc-title">📊 RANKING AO VIVO</div>
+      <div class="gc-sub">POPULARIDADE DE TODOS NA CASA</div>
+      <div class="rank-list">
+        ${all.map((p,i) => {
+          const isMe = p.id===LOCAL.pid;
+          const isOpp = opp && p.id===opp.id;
+          const ch = CHARS[p.char||p.name]||{};
+          const medals = ['🥇','🥈','🥉'];
+          return `<div class="rrow ${isMe?'rme':isOpp?'ropp':''}">
+            <div class="rr-pos">${medals[i]||i+1}</div>
+            <div class="rr-em">${ch.emoji||'🤖'}</div>
+            <div class="rr-info">
+              <div class="rr-name" style="color:${ch.color||'#fff'}">${p.name}${isMe?' (você)':''}${p.isNPC?' 🤖':''}</div>
+              <div class="rr-sub">${ch.role||'NPC'} · ${p.wins||0} vitórias</div>
+              <div class="rr-bar"><div class="rr-bar-fill" style="width:${Math.min(100,p.pop||50)}%;background:${ch.color||'#888'}"></div></div>
+            </div>
+            <div class="rr-pop" style="color:${ch.color||'#fff'}">${p.pop||50}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+}
+
+// ══════════════════════════════
+//  CHAT TAB
+// ══════════════════════════════
+let _chatRef = null;
+function startChat() {
+  if(_chatRef) _chatRef.off();
+  _chatRef = db.ref(`rooms/${LOCAL.roomCode}/chatMessages`);
+  _chatRef.on('value', snap => {
+    if(LOCAL.tab === 'chat') renderChat(snap.val());
+  });
+}
+
+function renderChat(msgs) {
+  const c = document.getElementById('content');
+  const list = Object.values(msgs||{}).sort((a,b)=>(a.ts||0)-(b.ts||0)).slice(-50);
+  c.innerHTML = `
+    <div class="gcard" style="min-height:200px">
+      <div class="gc-title">💬 CHAT DA CASA</div>
+      <div class="gc-sub">MENSAGENS EM TEMPO REAL</div>
+      <div id="chat-msgs" style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px;max-height:250px;overflow-y:auto">
+        ${list.length===0?'<div style="text-align:center;color:var(--muted);padding:20px;font-size:13px">Nenhuma mensagem ainda... Seja o primeiro! 👋</div>':''}
+        ${list.map(m => `
+          <div style="padding:9px 12px;border-radius:10px;background:${m.pid===LOCAL.pid?'rgba(255,180,0,.08)':'rgba(255,255,255,.03)'};border:1px solid ${m.pid===LOCAL.pid?'rgba(255,180,0,.15)':'var(--border)'}">
+            <div style="font-size:10px;color:${m.color||'var(--muted)'};font-weight:700;margin-bottom:3px;letter-spacing:.5px">${m.emoji||'👤'} ${m.name}</div>
+            <div style="font-size:13px;color:rgba(255,255,255,.85);line-height:1.4">${escHtml(m.text)}</div>
+          </div>`).join('')}
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:8px">
+        <input id="chat-inp" style="flex:1;padding:11px 14px;border-radius:10px;border:1.5px solid var(--border2);background:rgba(255,255,255,.05);color:#fff;font-family:'Inter',sans-serif;font-size:14px;font-weight:500;outline:none;transition:border-color .2s" placeholder="Mensagem..." maxlength="120" autocomplete="off"
+          onkeydown="if(event.key==='Enter'){sendChat();event.preventDefault()}"
+          onfocus="this.style.borderColor='rgba(255,180,0,.4)'" onblur="this.style.borderColor='var(--border2)'">
+        <button onclick="sendChat()" style="padding:11px 16px;border-radius:10px;border:none;background:linear-gradient(135deg,#FFD700,#FF8C00);color:#000;font-family:'Anton',sans-serif;font-size:15px;cursor:pointer;letter-spacing:1px">📤</button>
+      </div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap">
+        ${['😂','🔥','👑','💀','🤝','🎉','😤','🌻','❤️','😭'].map(e =>
+          `<button onclick="quickMsg('${e}')" style="padding:7px 9px;border-radius:8px;border:1px solid var(--border);background:rgba(255,255,255,.04);cursor:pointer;font-size:17px;transition:all .15s" onmouseover="this.style.background='rgba(255,255,255,.12)'" onmouseout="this.style.background='rgba(255,255,255,.04)'">${e}</button>`
+        ).join('')}
+      </div>
+    </div>`;
+  setTimeout(()=>{ const m=document.getElementById('chat-msgs'); if(m) m.scrollTop=m.scrollHeight; }, 80);
+}
+
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function sendChat() {
+  const inp = document.getElementById('chat-inp');
+  const txt = inp?.value?.trim();
+  if(!txt || !LOCAL.roomCode) return;
+  const ch = CHARS[LOCAL.myChar]||{};
+  db.ref(`rooms/${LOCAL.roomCode}/chatMessages`).push({
+    pid:LOCAL.pid, name:LOCAL.myName, text:txt,
+    emoji:ch.emoji, color:ch.color, ts:Date.now(),
+  });
+  if(inp) inp.value='';
+}
+
+function quickMsg(e) {
+  if(!LOCAL.roomCode) return;
+  const ch = CHARS[LOCAL.myChar]||{};
+  db.ref(`rooms/${LOCAL.roomCode}/chatMessages`).push({
+    pid:LOCAL.pid, name:LOCAL.myName, text:e,
+    emoji:ch.emoji, color:ch.color, ts:Date.now(),
+  });
+}
+
+// ══════════════════════════════
+//  CONFESSIONÁRIO TAB
+// ══════════════════════════════
+function renderConf() {
+  const c = document.getElementById('content');
+  const ch = CHARS[LOCAL.myChar]||{};
+  const confLines = ch.lines?.conf || ['Tô no confessionário!', 'Que semana foi essa...'];
+  const options = [
+    {icon:'😎', text:'"Meu plano está funcionando PERFEITAMENTE."', effect:'+10 Popularidade', color:'#34C759', fn:()=>popMe(10)},
+    {icon:'🗡️', text:'"Estou fingindo ser aliado(a) deles."', effect:'Rival: -8 Popularidade', color:'#FF6B88', fn:()=>popOpp(-8)},
+    {icon:'📱', text:'"Esse jogo me transformou completamente."', effect:'+15 Popularidade (viral!)', color:'#FFD700', fn:()=>popMe(15)},
+    {icon:'🎲', text:'"Não tenho plano nenhum e adoro isso."', effect:'Sorte aleatória (+20 ou -5)', color:'#AF52DE', fn:()=>popMe(Math.random()>.45?20:-5)},
+  ];
+
+  c.innerHTML = `
+    <div class="gcard">
+      <div class="gc-title">🎥 CONFESSIONÁRIO</div>
+      <div class="gc-sub">DECLARE-SE — AFETA SUA POPULARIDADE</div>
+      <div class="ibox ibox-red" style="margin-bottom:14px">
+        <div class="ibox-speaker" style="color:#FF6B88">${ch.emoji||'👤'} ${LOCAL.myName.toUpperCase()}</div>
+        <div class="ibox-text">"${confLines[Math.floor(Math.random()*confLines.length)]}"</div>
+      </div>
+      <div style="font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:10px">Escolha sua declaração:</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        ${options.map((o,i) => `
+          <div onclick="useConf(${i})" style="padding:13px 14px;border-radius:12px;cursor:pointer;background:rgba(255,255,255,.03);border:1.5px solid var(--border);transition:all .2s;display:flex;align-items:center;gap:12px"
+            onmouseover="this.style.background='rgba(255,255,255,.08)';this.style.borderColor='rgba(255,255,255,.15)'"
+            onmouseout="this.style.background='rgba(255,255,255,.03)';this.style.borderColor='var(--border)'">
+            <span style="font-size:22px;flex-shrink:0">${o.icon}</span>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:13px;color:rgba(255,255,255,.85);line-height:1.4;margin-bottom:4px;font-style:italic">${o.text}</div>
+              <div class="info-pill ip-green" style="font-size:9px">${o.effect}</div>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+const _confFns = [
+  () => popMe(10),
+  () => popOpp(-8),
+  () => popMe(15),
+  () => popMe(Math.random()>.45?20:-5),
+];
+const _confToasts = [
+  ['😎 +10 popularidade!','#34C759'],
+  ['🗡️ Rival perdeu popularidade!','#FF6B88'],
+  ['📱 Viral! +15 popularidade!','#FFD700'],
+  null, // handled inline
+];
+
+function useConf(i) {
+  if(!LOCAL.roomCode) return;
+  _confFns[i]?.();
+  if(i===3) {
+    const delta = Math.random()>.45?20:-5;
+    popMe(delta);
+    toast(delta>0?`🎲 Sorte! +${delta} pop!`:`🎲 Azar! ${delta} pop!`,'#AF52DE');
+  } else if(_confToasts[i]) {
+    toast(_confToasts[i][0], _confToasts[i][1]);
+  }
+}
+
+function popMe(d) {
+  if(!LOCAL.roomCode) return;
+  db.ref(`rooms/${LOCAL.roomCode}/players/${LOCAL.pid}/pop`)
+    .transaction(p => Math.max(0,Math.min(100,(p||50)+d)));
+}
+
+function popOpp(d) {
+  if(!LOCAL.roomCode) return;
+  db.ref(`rooms/${LOCAL.roomCode}/players`).once('value').then(s => {
+    const ps = s.val()||{};
+    const oppId = Object.keys(ps).find(id => id!==LOCAL.pid);
+    if(oppId) db.ref(`rooms/${LOCAL.roomCode}/players/${oppId}/pop`)
+      .transaction(p => Math.max(0,Math.min(100,(p||50)+d)));
+  });
+}
+
+// ══════════════════════════════
+//  TABS
+// ══════════════════════════════
+function switchTab(tab) {
+  LOCAL.tab = tab;
+  ['game','rank','chat','conf'].forEach(t => {
+    const b = document.getElementById(`tab-${t}`);
+    if(b) b.className = 'bnav' + (t===tab?' active':'');
+  });
+
+  if(tab==='rank') {
+    db.ref(`rooms/${LOCAL.roomCode}`).once('value').then(s => {
+      const r=s.val(); if(!r) return;
+      const ps=Object.values(r.players||{});
+      renderRank(r, ps.find(p=>p.id===LOCAL.pid), ps.find(p=>p.id!==LOCAL.pid));
+    });
+  } else if(tab==='chat') {
+    startChat();
+  } else if(tab==='conf') {
+    renderConf();
+  } else {
+    // Return to game
+    db.ref(`rooms/${LOCAL.roomCode}`).once('value').then(s => {
+      const r=s.val(); if(!r) return;
+      const ps=Object.values(r.players||{});
+      syncGame(r, ps.find(p=>p.id===LOCAL.pid), ps.find(p=>p.id!==LOCAL.pid));
+    });
+  }
+}
+
+// ══════════════════════════════
+//  UTILS
+// ══════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id)?.classList.add('active');
+}
+
+function toast(msg, color='#FFD700') {
+  const z = document.getElementById('toast-zone'); if(!z) return;
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.style.borderLeftColor = color;
+  el.innerHTML = `<span style="color:${color}">${msg}</span>`;
+  z.appendChild(el);
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 300); }, 3200);
+}
+
+function spawnConfetti() {
+  const con = document.getElementById('confetti'); if(!con) return;
+  const colors = ['#FFD700','#FF2D55','#34C759','#007AFF','#AF52DE','#FF8800','#FF44AA'];
+  for(let i=0;i<70;i++) {
+    const el = document.createElement('div');
+    el.className = 'cnf';
+    const size = 6+Math.random()*9;
+    el.style.cssText = `left:${Math.random()*100}%;width:${size}px;height:${size}px;background:${colors[i%colors.length]};animation-duration:${2.5+Math.random()*3}s;animation-delay:${Math.random()*2.5}s;border-radius:${Math.random()>.5?'50%':'3px'}`;
+    con.appendChild(el);
+  }
+}
+
+// ══════════════════════════════
+//  INIT
+// ══════════════════════════════
+renderLobby();
+</script>
+</body>
+</html>
